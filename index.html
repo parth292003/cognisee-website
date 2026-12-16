@@ -179,7 +179,7 @@ addEventListener('pointerdown',firstGesture,true);addEventListener('keydown',fir
 // intro: click "Enter with sound", the screen fades, one beat of black, then the film starts with sound
 var isPhone=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<820;
 var landscapeQ=matchMedia('(orientation: landscape)'),locked=false,filmStarted=false;
-function startFilm(){filmStarted=true;userPaused=false;
+function startFilm(){filmStarted=true;if(landscapeQ.matches)wasSideways=true;userPaused=false;
   if(ready){player.seekTo(0,true);player.playVideo();player.unMute();player.setVolume(100);noCaptions();setTimeout(function(){if(player.getPlayerState()!==1){player.mute();player.playVideo();}label();},900);}else{wantSound=true;}
   setTimeout(function(){document.getElementById('film').classList.add('film-live')},3000);}
 var rot=document.getElementById('rot'),up=document.getElementById('upright');
@@ -206,7 +206,10 @@ function backUpright(){
   if(locked){try{screen.orientation.unlock();}catch(e){}if(document.fullscreenElement)document.exitFullscreen().catch(function(){});locked=false;return;}
   if(landscapeQ.matches)up.classList.add('on');
 }
-landscapeQ.addEventListener('change',function(m){if(!m.matches)up.classList.remove('on');});
+landscapeQ.addEventListener('change',function(m){if(m.matches){wasSideways=true;return;}up.classList.remove('on');
+  // turned back upright after watching sideways: move on to the next section instead of showing the small letterboxed film
+  if(isPhone&&filmStarted&&wasSideways&&heroVisible){setTimeout(function(){var t=document.getElementById('what');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});},350);}});
+var wasSideways=landscapeQ.matches;
 // a few seconds into the film, a "Scroll down" cue rises at the bottom; it leaves once you scroll
 (function(){var cue=document.getElementById('cue'),shown=false;
   var t=setInterval(function(){if(filmStarted&&!shown){shown=true;clearInterval(t);setTimeout(function(){if(scrollY<40)cue.classList.add('on')},6000);}},300);
