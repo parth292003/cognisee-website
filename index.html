@@ -143,7 +143,7 @@ function onYouTubeIframeAPIReady(){
   player=new YT.Player('film',{videoId:'Zp0HShYgx8o',host:'https://www.youtube.com',
     playerVars:{autoplay:0,mute:1,loop:1,playlist:'Zp0HShYgx8o',controls:0,rel:0,playsinline:1,modestbranding:1,cc_load_policy:0,iv_load_policy:3,disablekb:1,fs:0,origin:location.origin},
     events:{onReady:function(e){ready=true;if(entered){e.target.seekTo(0,true);e.target.unMute();e.target.setVolume(100);e.target.playVideo();}else{e.target.mute();e.target.playVideo();}noCaptions();},
-            onStateChange:function(e){var fe=document.getElementById('film');if(e.data===YT.PlayerState.PLAYING&&entered){clearTimeout(window._lv);window._lv=setTimeout(function(){fe.classList.add('film-live')},700);}if(e.data===YT.PlayerState.BUFFERING||e.data===YT.PlayerState.UNSTARTED){fe.classList.remove('film-live');}if(e.data===YT.PlayerState.PLAYING){noCaptions();if(!primed&&!entered){primed=true;player.pauseVideo();player.seekTo(0,true);}}if(e.data===YT.PlayerState.ENDED){player.seekTo(0);player.playVideo();}if(e.data===YT.PlayerState.PAUSED&&entered&&!userPaused){player.mute();player.playVideo();}}}});
+            onStateChange:function(e){var fe=document.getElementById('film');if(e.data===YT.PlayerState.PLAYING&&entered){clearTimeout(window._lv);window._lv=setTimeout(function(){fe.classList.add('film-live')},700);}if(e.data===YT.PlayerState.BUFFERING||e.data===YT.PlayerState.UNSTARTED){fe.classList.remove('film-live');}if(e.data===YT.PlayerState.PLAYING){noCaptions();if(!primed&&!entered){primed=true;player.pauseVideo();player.seekTo(0,true);}}if(e.data===YT.PlayerState.ENDED){player.seekTo(0);player.playVideo();}if((e.data===YT.PlayerState.PAUSED||e.data===YT.PlayerState.CUED)&&entered&&!userPaused){player.mute();player.playVideo();}}}});
 }
 function noCaptions(){if(!ready)return;try{player.unloadModule('captions');player.unloadModule('cc');}catch(e){}}
 var btn=document.getElementById('sound');
@@ -157,7 +157,7 @@ addEventListener('pointerdown',firstGesture,true);addEventListener('keydown',fir
 // intro: click "Enter with sound", the screen fades, one beat of black, then the film starts with sound
 document.getElementById('enter').onclick=function(){
   entered=true;var g=document.getElementById('gate');document.body.classList.remove('locked');
-  if(ready){player.seekTo(0,true);player.unMute();player.setVolume(100);player.playVideo();noCaptions();setTimeout(label,200);}else{wantSound=true;}
+  if(ready){player.seekTo(0,true);player.playVideo();player.unMute();player.setVolume(100);noCaptions();setTimeout(function(){if(player.getPlayerState()!==1){player.mute();player.playVideo();}label();},900);}else{wantSound=true;}setTimeout(function(){document.getElementById('film').classList.add('film-live')},3000);
   g.style.opacity='0';document.body.classList.add('entered');setTimeout(function(){g.remove();},1200);
 };
 // pause the film when you scroll past it, resume from the same moment (with the same sound) when you come back
